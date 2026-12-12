@@ -11,7 +11,7 @@ INSERT INTO Tienda (direccion, codigoPostal) VALUES
 	('Calle Sierpes 10', '41004'),
 	('Avenida de la Constitución 5', '41001');
 	
-INSERT INTO Tipopizza (nombre, precio, tamano) VALUES
+INSERT INTO TipoPizza (nombre, precio, tamano) VALUES
 	('Margarita', 6.00, 'pequena'),
 	('Margarita', 8.50, 'mediana'),
 	('Barbacoa', 10.00, 'mediana'),
@@ -30,10 +30,10 @@ INSERT INTO Cliente (id, direccion, codigoPostal) VALUES
     (2, 'Calle Feria 7', '41002');
 
 INSERT INTO Empleado (id, tiendaId) VALUES
-    (3, 2),
-    (4, 2),
-    (5, 3),
-    (6, 3);
+    (3, 1),
+    (4, 1),
+    (5, 2),
+    (6, 2);
 
 INSERT INTO Cocinero (id) VALUES
     (3),
@@ -62,8 +62,8 @@ INSERT INTO PizzaIngrediente (pizzaId, ingredienteId) VALUES
     (3, 4);
 
 INSERT INTO Pedido (clienteId, tiendaId, cocineroId, repartidorId, fechaInicio, fechaFinPreparacion, fechaEntrega, estado) VALUES
-    (1, 2, 3, 4, '2026-11-08 13:00:00', '2026-11-08 13:20:00', '2026-11-08 13:45:00', 'entregado'),
-    (2, 3, 5, 6, '2026-11-08 14:00:00', NULL, NULL, 'enPreparacion');
+    (1, 1, 3, 4, '2026-11-08 13:00:00', '2026-11-08 13:20:00', '2026-11-08 13:45:00', 'entregado'),
+    (2, 2, 5, 6, '2026-11-08 14:00:00', NULL, NULL, 'enPreparacion');
 
 INSERT INTO LineaPedido (pedidoId, pizzaId, cantidad, precioUnit) VALUES
     (1, 1, 2, 8.50),
