@@ -7,7 +7,6 @@ Organización empresa de pizzas
 
 1. Pineda Muñoz, Alfonso
 2. Tejada González, Gonzalo
-3. León Ramos, Mario
 
 ## 1. Introducción al problema
 
