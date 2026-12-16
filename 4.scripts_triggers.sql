@@ -2,6 +2,11 @@ USE pizzeria_iissi1;
 
 DELIMITER $$
 
+-- =====================================================
+-- TRIGGER 1: EXCLUSIVIDAD DE CATEGORIA AL INSERTAR COCINERO
+-- =====================================================
+
+
 CREATE TRIGGER trg_cocinero_insert_categoria
 BEFORE INSERT ON Cocinero
 FOR EACH ROW
@@ -16,6 +21,11 @@ BEGIN
             'El empleado ya esta registrado como repartidor';
     END IF;
 END$$
+
+-- =====================================================
+-- TRIGGER 2: EXCLUSIVIDAD DE CATEGORIA AL MODIFICAR COCINERO
+-- =====================================================
+
 
 CREATE TRIGGER trg_cocinero_update_categoria
 BEFORE UPDATE ON Cocinero
@@ -32,6 +42,11 @@ BEGIN
     END IF;
 END$$
 
+-- =====================================================
+-- TRIGGER 3: EXCLUSIVIDAD DE CATEGORIA AL INSERTAR REPARTIDOR
+-- =====================================================
+
+
 CREATE TRIGGER trg_repartidor_insert_categoria
 BEFORE INSERT ON Repartidor
 FOR EACH ROW
@@ -47,6 +62,11 @@ BEGIN
     END IF;
 END$$
 
+-- =====================================================
+-- TRIGGER 4: EXCLUSIVIDAD DE CATEGORIA AL MODIFICAR REPARTIDOR
+-- =====================================================
+
+
 CREATE TRIGGER trg_repartidor_update_categoria
 BEFORE UPDATE ON Repartidor
 FOR EACH ROW
@@ -61,6 +81,11 @@ BEGIN
             'El empleado ya esta registrado como cocinero';
     END IF;
 END$$
+
+-- =====================================================
+-- TRIGGER 5: VALIDACION DE LA CREACION DE PEDIDOS
+-- =====================================================
+
 
 CREATE TRIGGER trg_pedido_insert_validar
 BEFORE INSERT ON Pedido
@@ -139,6 +164,11 @@ BEGIN
             'La entrega no puede ser anterior al fin de preparacion';
     END IF;
 END$$
+
+-- =====================================================
+-- TRIGGER 6: VALIDACION DE LA MODIFICACION DE PEDIDOS
+-- =====================================================
+
 
 CREATE TRIGGER trg_pedido_update_validar
 BEFORE UPDATE ON Pedido
@@ -282,6 +312,11 @@ BEGIN
     END IF;
 END$$
 
+-- =====================================================
+-- TRIGGER 7: CONTROL DE ALERGIAS AL INSERTAR UNA LINEA
+-- =====================================================
+
+
 CREATE TRIGGER trg_linea_insert_alergias
 BEFORE INSERT ON LineaPedido
 FOR EACH ROW
@@ -301,6 +336,11 @@ BEGIN
             'La pizza contiene un ingrediente al que el cliente es alergico';
     END IF;
 END$$
+
+-- =====================================================
+-- TRIGGER 8: VALIDACION DE LA MODIFICACION DE LINEAS
+-- =====================================================
+
 
 CREATE TRIGGER trg_linea_update_validar
 BEFORE UPDATE ON LineaPedido
@@ -342,6 +382,9 @@ BEGIN
     END IF;
 END$$
 
+-- =====================================================
+-- TRIGGER 9: VALIDACION DE LA ELIMINACION DE LINEAS
+-- =====================================================
 
 
 CREATE TRIGGER trg_linea_delete_validar
