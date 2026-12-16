@@ -2,6 +2,11 @@ USE pizzeria_iissi1;
 
 DELIMITER $$
 
+-- =====================================================
+-- FUNCION 1: CALCULAR EL IMPORTE TOTAL DE UN PEDIDO
+-- =====================================================
+
+
 CREATE FUNCTION fn_importe_pedido(p_pedidoId INT)
 RETURNS DECIMAL(14,2)
 READS SQL DATA
@@ -23,6 +28,11 @@ BEGIN
 
     RETURN v_importe;
 END$$
+
+-- =====================================================
+-- FUNCION 2: CALCULAR EL TIEMPO TOTAL DE ENTREGA
+-- =====================================================
+
 
 CREATE FUNCTION fn_minutos_entrega(p_pedidoId INT)
 RETURNS INT
@@ -49,6 +59,11 @@ BEGIN
 
     RETURN v_minutos;
 END$$
+
+-- =====================================================
+-- FUNCION 3: COMPROBAR INCOMPATIBILIDADES POR ALERGIAS
+-- =====================================================
+
 
 CREATE FUNCTION fn_pizza_incompatible(
     p_clienteId INT,
@@ -84,6 +99,11 @@ BEGIN
           AND pi.pizzaId = p_pizzaId
     );
 END$$
+
+-- =====================================================
+-- FUNCION 4: CALCULAR EL GASTO DE UN CLIENTE EN UN PERIODO
+-- =====================================================
+
 
 CREATE FUNCTION fn_total_gastado_cliente(
     p_clienteId INT,
@@ -124,6 +144,11 @@ BEGIN
     RETURN v_total;
 END$$
 
+-- =====================================================
+-- FUNCION 5: CALCULAR EL TIEMPO DE PREPARACION
+-- =====================================================
+
+
 CREATE FUNCTION fn_minutos_preparacion(p_pedidoId INT)
 RETURNS INT
 READS SQL DATA
@@ -149,6 +174,11 @@ BEGIN
 
     RETURN v_minutos;
 END$$
+
+-- =====================================================
+-- PROCEDIMIENTO 1: CREAR UN PEDIDO CON SU PRIMERA LINEA
+-- =====================================================
+
 
 CREATE PROCEDURE sp_crear_pedido_con_linea(
     IN p_clienteId INT,
@@ -277,6 +307,11 @@ BEGIN
     COMMIT;
 END$$
 
+-- =====================================================
+-- PROCEDIMIENTO 2: ANADIR UNA PIZZA A UN PEDIDO
+-- =====================================================
+
+
 CREATE PROCEDURE sp_anadir_pizza_pedido(
     IN p_pedidoId INT,
     IN p_pizzaId INT,
@@ -362,6 +397,11 @@ BEGIN
     COMMIT;
 END$$
 
+-- =====================================================
+-- PROCEDIMIENTO 3: AVANZAR EL ESTADO DE UN PEDIDO
+-- =====================================================
+
+
 CREATE PROCEDURE sp_avanzar_estado_pedido(
     IN p_pedidoId INT,
     IN p_nuevoEstado VARCHAR(20),
@@ -445,6 +485,11 @@ BEGIN
     COMMIT;
 END$$
 
+-- =====================================================
+-- PROCEDIMIENTO 4: MODIFICAR LA CANTIDAD DE UNA LINEA
+-- =====================================================
+
+
 CREATE PROCEDURE sp_cambiar_cantidad_linea(
     IN p_pedidoId INT,
     IN p_pizzaId INT,
@@ -509,6 +554,11 @@ BEGIN
 
     COMMIT;
 END$$
+
+
+-- =====================================================
+-- PROCEDIMIENTO 5: REASIGNAR EL REPARTIDOR DE UN PEDIDO
+-- =====================================================
 
 CREATE PROCEDURE sp_reasignar_repartidor(
     IN p_pedidoId INT,
