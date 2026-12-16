@@ -1,10 +1,21 @@
 USE pizzeria_iissi1;
 
+-- =====================================================
+-- VARIABLES DE SESION Y PARAMETROS DE CONSULTA
+-- =====================================================
+
+
 SET @fechaDesde = '2026-11-01';
 SET @fechaHasta = '2026-11-30';
 SET @clienteId = 1;
 SET @tiendaId = 1;
 SET @importeMinimo = 20.00;
+
+
+-- =====================================================
+-- CONSULTA 1: FACTURACION POR TIENDA EN UN PERIODO
+-- =====================================================
+
 
 SELECT
     t.id AS tiendaId,
@@ -30,6 +41,11 @@ LEFT JOIN (
 GROUP BY t.id, t.direccion
 ORDER BY facturacion DESC, t.id;
 
+-- =====================================================
+-- CONSULTA 2: CLIENTES QUE SUPERAN UN GASTO MINIMO
+-- =====================================================
+
+
 SELECT
     c.id AS clienteId,
     u.nombre,
@@ -50,6 +66,11 @@ GROUP BY c.id, u.nombre
 HAVING SUM(lp.cantidad * lp.precioUnit) > @importeMinimo
 ORDER BY gastoTotal DESC, c.id;
 
+-- =====================================================
+-- CONSULTA 3: TIPOS Y TAMANOS DE PIZZA MAS VENDIDOS
+-- =====================================================
+
+
 SELECT
     tp.id AS tipoPizzaId,
     tp.nombre,
@@ -69,6 +90,11 @@ WHERE p.estado = 'entregado'
   AND p.fechaEntrega < DATE_ADD(@fechaHasta, INTERVAL 1 DAY)
 GROUP BY tp.id, tp.nombre, tp.tamano
 ORDER BY unidadesVendidas DESC, ingresos DESC, tp.id;
+
+-- =====================================================
+-- CONSULTA 4: PEDIDOS CON IMPORTE SUPERIOR A LA MEDIA
+-- =====================================================
+
 
 SELECT
     p.id AS pedidoId,
@@ -98,6 +124,11 @@ WHERE p.estado = 'entregado'
   )
 ORDER BY importe DESC, p.id;
 
+-- =====================================================
+-- CONSULTA 5: CLIENTES SIN PEDIDOS EN UN PERIODO
+-- =====================================================
+
+
 SELECT
     c.id AS clienteId,
     u.nombre,
@@ -114,6 +145,11 @@ WHERE NOT EXISTS (
       AND p.fechaInicio < DATE_ADD(@fechaHasta, INTERVAL 1 DAY)
 )
 ORDER BY u.nombre, c.id;
+
+-- =====================================================
+-- CONSULTA 6: PIZZAS COMPATIBLES CON LAS ALERGIAS
+-- =====================================================
+
 
 SELECT
     pi.id AS pizzaId,
@@ -151,6 +187,11 @@ AND NOT EXISTS (
 )
 GROUP BY pi.id, tp.nombre, tp.tamano, pi.precio
 ORDER BY pi.precio, pi.id;
+
+-- =====================================================
+-- CONSULTA 7: TIEMPOS DE REPARTO POR REPARTIDOR
+-- =====================================================
+
 
 SELECT
     r.id AS repartidorId,
@@ -193,6 +234,11 @@ LEFT JOIN Pedido AS p
 GROUP BY r.id, u.nombre
 ORDER BY pedidosEntregados DESC, r.id;
 
+-- =====================================================
+-- CONSULTA 8: CARGA DE TRABAJO DE LOS EMPLEADOS
+-- =====================================================
+
+
 SELECT
     c.id AS empleadoId,
     u.nombre,
@@ -223,6 +269,11 @@ GROUP BY c.id, u.nombre
 
 UNION ALL
 
+-- =====================================================
+-- CONSULTA 9: INGREDIENTES PRESENTES EN PIZZAS VENDIDAS
+-- =====================================================
+
+
 SELECT
     r.id AS empleadoId,
     u.nombre,
@@ -252,6 +303,11 @@ WHERE e.tiendaId = @tiendaId
 GROUP BY r.id, u.nombre
 
 ORDER BY categoria, pedidosAsignados DESC, empleadoId;
+
+-- =====================================================
+-- CONSULTA 10: CLIENTES QUE HAN COMPRADO EN TODAS LAS TIENDAS
+-- =====================================================
+
 
 SELECT
     i.id AS ingredienteId,
@@ -304,3 +360,102 @@ AND NOT EXISTS (
     )
 )
 ORDER BY u.nombre, c.id;
+
+-- =====================================================
+-- CURSOR: RESUMEN DE PEDIDOS ENTREGADOS POR TIENDA
+-- =====================================================
+
+
+DELIMITER $$
+
+DROP PROCEDURE IF EXISTS sp_resumen_entregados_cursor$$
+
+CREATE PROCEDURE sp_resumen_entregados_cursor(
+    IN p_tiendaId INT,
+    IN p_fechaDesde DATE,
+    IN p_fechaHasta DATE,
+    OUT p_numPedidos INT,
+    OUT p_importeTotal DECIMAL(14,2)
+)
+READS SQL DATA
+BEGIN
+    DECLARE v_fin BOOLEAN DEFAULT FALSE;
+    DECLARE v_pedidoId INT;
+
+    -- Declaracion del cursor
+    DECLARE cur_pedidos CURSOR FOR
+        SELECT id
+        FROM Pedido
+        WHERE tiendaId = p_tiendaId
+          AND estado = 'entregado'
+          AND fechaInicio >= p_fechaDesde
+          AND fechaInicio < DATE_ADD(p_fechaHasta, INTERVAL 1 DAY)
+        ORDER BY fechaInicio, id;
+
+    -- Control del final del recorrido
+    DECLARE CONTINUE HANDLER FOR NOT FOUND
+        SET v_fin = TRUE;
+
+    -- Inicializacion de los acumuladores
+    SET p_numPedidos = 0;
+    SET p_importeTotal = 0;
+
+    -- Comprobacion de la existencia de la tienda
+    IF NOT EXISTS (
+        SELECT 1
+        FROM Tienda
+        WHERE id = p_tiendaId
+    ) THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'La tienda no existe';
+    END IF;
+
+    -- Validacion del periodo de fechas
+    IF p_fechaDesde IS NULL
+       OR p_fechaHasta IS NULL
+       OR p_fechaDesde > p_fechaHasta THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Periodo de fechas incorrecto';
+    END IF;
+
+    -- Apertura del cursor
+    OPEN cur_pedidos;
+
+    -- Recorrido de los pedidos
+    recorrido: LOOP
+
+        FETCH cur_pedidos INTO v_pedidoId;
+
+        IF v_fin THEN
+            LEAVE recorrido;
+        END IF;
+
+        SET p_numPedidos = p_numPedidos + 1;
+
+        SET p_importeTotal = p_importeTotal
+            + fn_importe_pedido(v_pedidoId);
+
+    END LOOP;
+
+    -- Cierre del cursor
+    CLOSE cur_pedidos;
+
+END$$
+
+DELIMITER ;
+
+-- =====================================================
+-- PRUEBA DE FUNCIONAMIENTO DEL CURSOR
+-- =====================================================
+
+CALL sp_resumen_entregados_cursor(
+    @tiendaId,
+    @fechaDesde,
+    @fechaHasta,
+    @numPedidos,
+    @importeTotal
+);
+
+SELECT
+    @numPedidos AS numeroPedidos,
+    @importeTotal AS importeTotal;
